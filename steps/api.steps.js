@@ -58,3 +58,16 @@ Then('a resposta traz um token de acesso', async ({ ctx }) => {
 Then('o saldo da conta é {int}', async ({ ctx }, saldo) => {
   expect(ctx.corpo.account.balance).toBe(saldo);
 });
+
+Given('que fiz o login pela API e guardo o token', async ({ request, ctx}) => {
+  const usuariosApi = new UsuariosApi(request);
+  ctx.resposta = await usuariosApi.login(process.env.USUARIO_EMAIL, process.env.USUARIO_SENHA);
+  ctx.corpo = await ctx.resposta.json();
+  ctx.token = ctx.corpo.accessToken;
+});
+
+When('preencho com {int} reais o valor do depósito', async ({request, ctx}, valor) => {
+  const contaApi = new ContaApi (request);
+  ctx.resposta = await contaApi.deposito(ctx.token, valor);
+  ctx.corpo = await ctx.resposta.json();
+});
